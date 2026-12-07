@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Building, Loader2, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { CenterAdminManager } from "./CenterAdminManager";
+import { usePermissions } from "@/hooks/usePermissions";
 
 const empty = { name: "", addressStreet: "", addressCity: "", addressState: "", addressZip: "", adminName: "", adminEmail: "", adminPassword: "" };
 
@@ -21,6 +23,8 @@ export function AddCenterModal({ open, onOpenChange, initial, onSave }) {
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const isEdit = !!initial?.id;
+  const { isSuperadmin, isCenteradmin } = usePermissions();
+  const canManageCenterAdmins = isSuperadmin || isCenteradmin;
 
   useEffect(() => {
     if (!open) return;
@@ -217,6 +221,11 @@ export function AddCenterModal({ open, onOpenChange, initial, onSave }) {
               </div>
             </div>
 
+            {isEdit && canManageCenterAdmins && (
+              <CenterAdminManager centerId={initial.id} />
+            )}
+
+            {!isEdit && (
             <div className="rounded-2xl border border-border/60 bg-muted/20 p-5">
               <h3 className="text-sm font-bold text-foreground mb-4 uppercase tracking-wider opacity-80">
                 Admin Information <span className="text-muted-foreground font-normal ml-1">(Optional)</span>
@@ -296,6 +305,7 @@ export function AddCenterModal({ open, onOpenChange, initial, onSave }) {
                 </div>
               </div>
             </div>
+             )}
           </div>
 
           <DialogFooter className="flex justify-end gap-2 border-t border-border/50 bg-muted/10 px-6 py-4">

@@ -63,9 +63,9 @@ export function Sidebar() {
           }
 
           // Hide Center Settings for Centeradmin users
-          if (item.to === "/settings" && isCenteradmin) {
-            return false;
-          }
+          // if (item.to === "/settings" && isCenteradmin) {
+          //   return false;
+          // } 
 
           // Check route permissions
           const perms = ROUTE_PERMISSIONS[item.to];

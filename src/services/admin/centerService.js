@@ -44,4 +44,41 @@ export const centerService = {
     });
     return res.data;
   },
+
+  async searchCenterAdmins(centerId, search = "") {
+    const res = await api.get("/settings/center-admins/search", {
+      params: { center_id: centerId, search },
+    });
+    return res.data;
+  },
+
+  async assignCenterAdmin(centerId, userId) {
+    const res = await api.post("/settings/center-admins/assign", {
+      center_id: centerId,
+      user_id: userId,
+    });
+    return res.data;
+  },
+
+  async createCenterAdmin(data) {
+    const res = await api.post("/settings/center-admins/create", data);
+    return res.data;
+  },
+
+  async removeCenterAdmin(centerId, userId) {
+    const res = await api.delete(
+      `/settings/center-admins/${centerId}/${userId}`
+    );
+    return res.data;
+  },
+
+  async updateCenterAdmin(centerId, userId, data) {
+    const res = await api.put(
+      `/settings/center-admins/${centerId}/${userId}`,
+      data,
+    );
+    return res.data;
+  },
+
+
 };

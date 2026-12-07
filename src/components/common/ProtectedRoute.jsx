@@ -60,9 +60,9 @@ export default function ProtectedRoute({ path, children }) {
   }
 
   // Centeradmin has full access except Center Settings
-  if (path === "/settings" && isCenteradmin) {
-    return <AccessDeniedPage />;
-  }
+  // if (path === "/settings" && isCenteradmin) {
+  //   return <AccessDeniedPage />;
+  // } 
 
   // If route has defined permissions, check them
   const requiredPermissions = ROUTE_PERMISSIONS[path];

@@ -10,11 +10,14 @@ import { Building, MapPin, Loader2, Upload, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { LogoUploadModal } from "./LogoUploadModal";
+import { usePermissions } from "@/hooks/usePermissions";
 
 export function CenterDetailsModal({ open, onOpenChange, centerId }) {
   const [centerDetails, setCenterDetails] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [logoModalOpen, setLogoModalOpen] = useState(false);
+  const { isSuperadmin, isCenteradmin } = usePermissions();
+  const canManageCenter = isSuperadmin || isCenteradmin;
 
   useEffect(() => {
     if (!open || !centerId) return;
@@ -27,7 +30,12 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
       const { centerService } = await import("@/services/admin/centerService");
       const res = await centerService.getCenterDetails(centerId);
       if (res.status && res.data?.center) {
-        setCenterDetails(res.data.center);
+        setCenterDetails({
+          ...res.data.center,
+          center_admins:
+            res.data.center_admins ||
+            (res.data.center_admin ? [res.data.center_admin] : []),
+        });
       } else {
         toast.error(res.message || "Failed to fetch center details.");
       }
@@ -78,16 +86,18 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
                   <h3 className="text-sm font-bold text-foreground uppercase tracking-wider opacity-80">
                     Center Logo
                   </h3>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setLogoModalOpen(true)}
-                    className="gap-2 rounded-xl font-semibold text-primary hover:bg-primary/10"
-                  >
-                    <Upload className="h-4 w-4" />
-                    Upload Logo
-                  </Button>
+                  {canManageCenter && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setLogoModalOpen(true)}
+                        className="gap-2 rounded-xl font-semibold text-primary hover:bg-primary/10"
+                      >
+                        <Upload className="h-4 w-4" />
+                        Upload Logo
+                      </Button>
+                    )}
                 </div>
                 <div className="flex items-center justify-center p-6 rounded-xl border border-border/40 bg-background/50">
                   {centerDetails.center_logo_url ? (
@@ -138,28 +148,26 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
               </div>
 
               {/* Admin Information */}
-              {centerDetails.center_admin && (
+              {canManageCenter && centerDetails.center_admins?.length > 0 && (
                 <div className="rounded-2xl border border-border/60 bg-muted/20 p-5">
                   <h3 className="text-sm font-bold text-foreground mb-4 uppercase tracking-wider opacity-80">
-                    Admin Information
+                    Centeradmins
                   </h3>
-                  <div className="space-y-4">
-                    <div>
-                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                        Admin Name
-                      </label>
-                      <p className="mt-1 text-sm font-medium text-foreground">
-                        {centerDetails.center_admin.name || "N/A"}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                        Admin Email
-                      </label>
-                      <p className="mt-1 text-sm font-medium text-foreground">
-                        {centerDetails.center_admin.email || "N/A"}
-                      </p>
-                    </div>
+
+                  <div className="space-y-3">
+                    {centerDetails.center_admins.map((admin) => (
+                      <div
+                        key={admin.id}
+                        className="rounded-xl border border-border/50 bg-background/60 p-3"
+                      >
+                        <p className="text-sm font-medium text-foreground">
+                          {admin.name || "N/A"}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {admin.email || "N/A"}
+                        </p>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -172,13 +180,15 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
         </DialogContent>
       </Dialog>
 
-      <LogoUploadModal
-        open={logoModalOpen}
-        onOpenChange={setLogoModalOpen}
-        centerId={centerId}
-        currentLogo={centerDetails?.center_logo_url}
-        onSuccess={handleLogoUploadSuccess}
-      />
+      {canManageCenter && (
+        <LogoUploadModal
+          open={logoModalOpen}
+          onOpenChange={setLogoModalOpen}
+          centerId={centerId}
+          currentLogo={centerDetails?.center_logo_url}
+          onSuccess={handleLogoUploadSuccess}
+        />
+      )}
     </>
   );
 }
