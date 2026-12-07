@@ -31,6 +31,7 @@ export function CenterAdminManager({ centerId }) {
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [addingAdminId, setAddingAdminId] = useState(null);
 
   const [editAdmin, setEditAdmin] = useState(null);
   const [editForm, setEditForm] = useState({
@@ -107,18 +108,17 @@ export function CenterAdminManager({ centerId }) {
   }, [addModalOpen, centerId, search]);
 
   const assignExisting = async (userId) => {
-    setSaving(true);
+    setAddingAdminId(userId);
 
     try {
       await centerService.assignCenterAdmin(centerId, userId);
-
-      // Reload /settings to close all dialogs and refresh the Centers list.
       window.location.reload();
     } catch (error) {
       toast.error(
         error?.response?.data?.message || "Could not add this Centeradmin."
       );
-      setSaving(false);
+    } finally {
+      setAddingAdminId(null);
     }
   };
 
@@ -359,17 +359,17 @@ export function CenterAdminManager({ centerId }) {
                       </div>
 
                       <Button
-                        type="button"
-                        size="sm"
-                        disabled={saving}
                         onClick={() => assignExisting(admin.id)}
+                        disabled={addingAdminId === admin.id}
                       >
-                        {saving ? (
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {addingAdminId === admin.id ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                          </>
                         ) : (
-                          <UserRoundPlus className="mr-2 h-4 w-4" />
+                          "Add"
                         )}
-                        Add
                       </Button>
                     </div>
                   ))

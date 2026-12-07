@@ -191,6 +191,10 @@ export default function SettingsPage() {
                     Edit
                   </button>
                 )}
+
+
+
+                {/* for now delete disbaled for all users
                 {hasFullAccess && (
                   <button
                     type="button"
@@ -200,7 +204,10 @@ export default function SettingsPage() {
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete
                   </button>
-                )}
+                )} */}
+
+
+                
               </div>
             </div>
           ))}

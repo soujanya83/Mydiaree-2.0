@@ -75,7 +75,7 @@ export function AssignStaffCenterAdminDialog({
         user_id: userId,
       });
 
-      toast.success(response.message || "Staff assigned as Centeradmin.");
+      toast.success(response.message || "Staff assigned as Center Admin.");
       onOpenChange(false);
       setSearch("");
       await onAssigned?.();
