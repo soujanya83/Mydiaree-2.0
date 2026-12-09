@@ -1,3 +1,6 @@
+import defaultLogo from "@/assets/logodefault.jpeg";
+import { Upload } from "lucide-react";
+import { LogoUploadModal } from "@/components/centers/LogoUploadModal";
 import { useMemo, useState } from "react";
 import { Plus, Search, Pencil, Filter, Building, MapPin, Trash2, Loader2, Eye } from "lucide-react";
 import {
@@ -28,7 +31,8 @@ export default function SettingsPage() {
   const [deleteModal, setDeleteModal] = useState({ open: false, id: null });
   const [isDeleting, setIsDeleting] = useState(false);
   const [detailsModal, setDetailsModal] = useState({ open: false, centerId: null });
-  const { can, hasFullAccess } = usePermissions();
+  const [logoCenter, setLogoCenter] = useState(null);
+  const { can, hasFullAccess, isSuperadmin } = usePermissions();
   const perms = ACTION_PERMISSIONS.centerSettings;
 
   const filtered = useMemo(() => {
@@ -45,6 +49,7 @@ export default function SettingsPage() {
       formData.append("addressCity", data.addressCity);
       formData.append("addressState", data.addressState);
       formData.append("addressZip", data.addressZip);
+      for (const id of data.adminIds || []) formData.append("admin_ids[]", id);
       if (data.adminName) formData.append("admin_name", data.adminName);
       if (data.adminEmail) formData.append("admin_email", data.adminEmail);
       if (data.adminPassword) formData.append("admin_password", data.adminPassword);
@@ -149,7 +154,11 @@ export default function SettingsPage() {
               
               <div className="flex items-start gap-4 mb-5 relative">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-indigo-500/20 text-primary shadow-inner ring-1 ring-primary/30">
-                  <Building className="h-6 w-6" />
+                  <img src={c.logoUrl || defaultLogo} alt="" className="max-h-full max-w-full object-contain"
+                    onError={(event) => {
+                      if (event.currentTarget.getAttribute("src") !== defaultLogo) event.currentTarget.src = defaultLogo;
+                    }}
+                  />
                 </div>
                 <div className="pt-1">
                   <h3 className="text-lg font-bold leading-tight tracking-tight text-foreground line-clamp-2">
@@ -171,6 +180,12 @@ export default function SettingsPage() {
               </div>
 
               <div className="mt-auto flex items-center justify-end gap-2 border-t border-border/50 pt-4 relative">
+                {isSuperadmin && (
+                  <Button type="button" variant="outline" size="icon" aria-label={`Upload logo for ${c.name}`}
+                    onClick={() => setLogoCenter(c)}>
+                    <Upload className="h-4 w-4" />
+                  </Button>
+                )}
                 {can(perms.view) && (
                   <button
                     type="button"
@@ -212,6 +227,13 @@ export default function SettingsPage() {
             </div>
           ))}
         </div>
+      )}
+
+      {isSuperadmin && logoCenter && (
+        <LogoUploadModal open centerId={logoCenter.id} currentLogo={logoCenter.logoUrl}
+          onOpenChange={(open) => { if (!open) setLogoCenter(null); }}
+          onSuccess={() => fetchCentres()}
+        />
       )}
 
       <AddCenterModal

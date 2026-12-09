@@ -22,6 +22,7 @@ const PARENT_ROUTE_ROOTS = [
   "/daily-reflections",
   "/snapshots",
   "/events",
+  "/forms/re-enrollment",
 ];
 
 const PARENT_BLOCKED_SEGMENTS = ["/create", "/recycle-bin", "/edit", "/activity", "/holidays"];

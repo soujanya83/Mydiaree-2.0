@@ -20,6 +20,11 @@ export const staffService = {
     return res.data;
   },
 
+  async transferStaff(payload) {
+    const response = await api.post("/settings/staff/transfer", payload);
+    return response.data;
+  },
+
   async promoteToCenterAdmin({ center_id, user_id }) {
     const res = await api.post("/settings/staff/promote-center-admin", {
       center_id,

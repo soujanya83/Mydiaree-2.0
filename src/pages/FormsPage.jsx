@@ -1,3 +1,5 @@
+import { useCentreStore } from "@/stores/centreStore";
+import { CentreSelect } from "@/components/common/CentreSelect";
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -163,6 +165,11 @@ function Avatar({ name }) {
 }
 
 export default function FormsPage() {
+  const centerId = useCentreStore((state) => state.activeCentreId);
+  return <CenterReEnrollment key={centerId || "none"} centerId={centerId} />;
+}
+
+function CenterReEnrollment({ centerId }) {
   const navigate = useNavigate();
   const [submissions, setSubmissions] = useState([]);
   const [view, setView] = useState(VIEW.TABLE);
@@ -194,20 +201,23 @@ export default function FormsPage() {
   }, [meta]);
 
   const fetchMeta = useCallback(async () => {
+    if (!centerId) return;
     try {
-      const res = await reEnrollmentService.getMetadata();
+      const res = await reEnrollmentService.getMetadata(centerId);
       if (res.status) {
-        setMeta(res.data);
+        setMeta(res.data?.session_options && res.data?.kinder_programs ? res.data : null);
       }
     } catch (error) {
       console.error("Failed to fetch metadata", error);
     }
-  }, []);
+  }, [centerId]);
 
   const fetchSubmissions = useCallback(async () => {
+    if (!centerId) return;
     setIsLoading(true);
     try {
       const res = await reEnrollmentService.getFilteredSubmissions({
+        center_id: centerId,
         year: yearFilter,
         search,
         session_option: sessionFilter,
@@ -255,7 +265,7 @@ export default function FormsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [yearFilter, search, sessionFilter, kinderFilter, dateFrom, dateTo, page]);
+  }, [centerId, yearFilter, search, sessionFilter, kinderFilter, dateFrom, dateTo, page]);
 
   useEffect(() => {
     fetchMeta();
@@ -266,11 +276,11 @@ export default function FormsPage() {
   }, [fetchSubmissions]);
 
   useEffect(() => {
-    if (formModalOpen) {
+    if (formModalOpen && centerId) {
       const fetchFormOptions = async () => {
         setIsLoadingFormOptions(true);
         try {
-          const options = await getFormOptions();
+          const options = await getFormOptions(centerId);
           setFormOptions(options);
         } catch (error) {
           console.error("Failed to fetch form options", error);
@@ -280,11 +290,11 @@ export default function FormsPage() {
       };
       fetchFormOptions();
     }
-  }, [formModalOpen]);
+  }, [formModalOpen, centerId]);
 
   const handlePrint = async (id) => {
     try {
-      const blob = await reEnrollmentService.printSubmission(id);
+      const blob = await reEnrollmentService.printSubmission(id, centerId);
       const url = window.URL.createObjectURL(blob);
       window.open(url, "_blank");
     } catch (error) {
@@ -314,10 +324,16 @@ export default function FormsPage() {
             Manage and view all re-enrollment submissions
           </p>
         </div>
+        <div className="w-[200px] max-w-full">
+          <CentreSelect
+            icon={null}
+            triggerClassName="h-10 w-full gap-2 rounded-xl border-border/60 bg-card/60 font-medium shadow-sm backdrop-blur"
+          />
+        </div>
         <div className="flex flex-wrap items-center gap-2 rounded-full border bg-card p-1.5 shadow-sm">
           <ViewToggleButton
             active={view === VIEW.FORM}
-            onClick={() => setFormModalOpen(true)}
+            onClick={() => centerId && setFormModalOpen(true)}
             icon={FileText}
           >
             Form
@@ -326,7 +342,8 @@ export default function FormsPage() {
             variant="ghost"
             size="sm"
             className="rounded-full px-4"
-            onClick={() => setEmailOpen(true)}
+            onClick={() => centerId && setEmailOpen(true)}
+            disabled={!centerId}
           >
             <Mail className="h-4 w-4" /> Send Email
           </Button>
@@ -546,7 +563,7 @@ export default function FormsPage() {
         meta={meta}
       />
 
-      <SendReEnrollmentEmailModal open={emailOpen} onOpenChange={setEmailOpen} />
+      <SendReEnrollmentEmailModal centerId={centerId} open={emailOpen} onOpenChange={setEmailOpen} />
 
       <Dialog open={formModalOpen} onOpenChange={setFormModalOpen}>
         <DialogContent className="sm:max-w-[500px]">

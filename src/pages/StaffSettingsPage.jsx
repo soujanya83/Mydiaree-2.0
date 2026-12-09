@@ -1,3 +1,4 @@
+import { StaffTransferDialog } from "@/components/staff/StaffTransferDialog";
 import { useCallback, useRef, useState, useEffect } from "react";
 import {
   Plus,
@@ -161,6 +162,7 @@ export default function StaffSettingsPage() {
   const [accessUpdatingId, setAccessUpdatingId] = useState(null);
   const [statusUpdatingId, setStatusUpdatingId] = useState(null);
   const [statusConfirm, setStatusConfirm] = useState(null);
+  const [transferOpen, setTransferOpen] = useState(false);
   const [assignAdminOpen, setAssignAdminOpen] = useState(false);
   const [editingAdmin, setEditingAdmin] = useState(null);
 
@@ -440,6 +442,15 @@ export default function StaffSettingsPage() {
 
   return (
     <div className="space-y-6">
+      {transferOpen && centerId && (isSuperadmin || isCenteradmin) && (
+        <StaffTransferDialog key={centerId} centerId={centerId} centres={storeCenters}
+          onClose={() => setTransferOpen(false)}
+          onTransferred={() => {
+            setPage(1);
+            fetchStaff(centerId, query, 1, roomId, statusFilter, userTypeFilter);
+          }}
+        />
+      )}
       <PageHeader
         title={
           <span className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
@@ -459,15 +470,18 @@ export default function StaffSettingsPage() {
             />
 
             {(isSuperadmin || isCenteradmin) && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setAssignAdminOpen(true)}
-                className="h-10 gap-2 rounded-xl border-violet-500/30 font-semibold text-violet-700 hover:bg-violet-500/10 dark:text-violet-300"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                Assign Center Admin
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="outline" className="h-10 gap-2 rounded-xl" disabled={!centerId}>
+                    Actions
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => setAssignAdminOpen(true)}>Assign as Admin</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setTransferOpen(true)}>Transfer Staff</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
 
             {can(perms.add) && (
@@ -493,7 +507,7 @@ export default function StaffSettingsPage() {
           <Input
             value={query}
             onChange={(event) => handleSearchChange(event.target.value)}
-            placeholder="Search staff and centeradmins…"
+            placeholder="Search staff and admins…"
             className="h-11 rounded-2xl border-border/60 bg-card/60 pl-10 backdrop-blur shadow-sm focus-visible:ring-primary/20 transition-all font-medium"
           />
         </div>
@@ -527,7 +541,7 @@ export default function StaffSettingsPage() {
             <SelectContent>
               <SelectItem value="all">All Users</SelectItem>
               <SelectItem value="Staff">Staff</SelectItem>
-              <SelectItem value="Centeradmin">Center Admin</SelectItem>
+              <SelectItem value="Centeradmin">Admin</SelectItem>
             </SelectContent>
           </Select>
         )}
@@ -743,12 +757,12 @@ export default function StaffSettingsPage() {
                     (isCenterAdmin ? (
                       <div className="relative z-10 mt-6 flex items-center justify-between border-t border-violet-500/20 pt-4">
                         <span className="text-xs font-semibold text-violet-700 dark:text-violet-300">
-                          Centeradmin account
+                          Admin account
                         </span>
                         <button
                           type="button"
                           onClick={() => setEditingAdmin(s)}
-                          title="Edit shared Centeradmin account details"
+                          title="Edit shared Admin account details"
                           className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-700 transition-colors hover:bg-violet-500/25 dark:text-violet-300"
                         >
                           <Pencil className="h-4 w-4" />

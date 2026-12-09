@@ -180,6 +180,7 @@ function EntryDetails({ def, entry }) {
         {renderRow("Sleep", sleepTime)}
         {renderRow("Wake", wakeTime)}
         {renderRow("Note", entry.comments)}
+        {renderRow("Created by", entry.createdByName)}
       </div>
     );
   }
@@ -192,6 +193,7 @@ function EntryDetails({ def, entry }) {
         {renderRow("Item", entry.item)}
         {renderRow("Serve", serve)}
         {renderRow("Note", entry.comments)}
+        {renderRow("Created by", entry.createdByName)}
       </div>
     );
   }
@@ -202,6 +204,7 @@ function EntryDetails({ def, entry }) {
       {renderRow("Item", entry.item)}
       {renderRow("Status", entry.status)}
       {renderRow("Note", entry.comments)}
+        {renderRow("Created by", entry.createdByName)}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import api from "../../api/api";
 export const reEnrollmentService = {
   getFilteredSubmissions: async (filters) => {
     const formData = new FormData();
+    formData.append("center_id", filters.center_id);
     if (filters.year && filters.year !== "all") formData.append("year", filters.year);
     if (filters.search) formData.append("search", filters.search);
     if (filters.session_option && filters.session_option !== "all") 
@@ -19,15 +20,16 @@ export const reEnrollmentService = {
     return res.data;
   },
 
-  getMetadata: async () => {
+  getMetadata: async (centerId) => {
     // Assuming the endpoint is /re-enrollment/meta based on common patterns
-    const res = await api.get("/re-enrollment/form");
+    const res = await api.get("/re-enrollment/formdashboard", { params: { center_id: centerId } });
     return res.data;
   },
 
-  printSubmission: async (id) => {
+  printSubmission: async (id, centerId) => {
     const res = await api.get(`/re-enrollment/print/${id}`, {
       responseType: "blob",
+      params: { center_id: centerId },
     });
     return res.data;
   },

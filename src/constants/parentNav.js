@@ -53,7 +53,6 @@ export const parentNavConfig = [
     key: "forms",
     label: "Forms",
     icon: FileText,
-    to: "https://api.mydiaree.com.au/re-enrollment/form",
-    external: true,
+    to: "/forms/re-enrollment",
   },
 ];

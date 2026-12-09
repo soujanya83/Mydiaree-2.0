@@ -428,7 +428,7 @@ export default function App() {
           <Route
             path="/forms/re-enrollment"
             element={
-              <ProtectedRoute path="/forms">
+              <ProtectedRoute path="/forms/re-enrollment">
                 <ReEnrollmentFormPage />
               </ProtectedRoute>
             }

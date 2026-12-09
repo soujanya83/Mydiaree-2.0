@@ -1,3 +1,4 @@
+import { AdminPicker } from "./AdminPicker";
 import { useCallback, useEffect, useState } from "react";
 import {
   Loader2,
@@ -27,11 +28,7 @@ export function CenterAdminManager({ centerId }) {
   const [loadingAdmins, setLoadingAdmins] = useState(false);
 
   const [addModalOpen, setAddModalOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [results, setResults] = useState([]);
-  const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [addingAdminId, setAddingAdminId] = useState(null);
 
   const [editAdmin, setEditAdmin] = useState(null);
   const [editForm, setEditForm] = useState({
@@ -59,7 +56,7 @@ export function CenterAdminManager({ centerId }) {
       setCenterOwnerId(response.data?.center?.user_id ?? null);
     } catch (error) {
       toast.error(
-        error?.response?.data?.message || "Could not load Center Admins."
+        error?.response?.data?.message || "Could not load Admins."
       );
     } finally {
       setLoadingAdmins(false);
@@ -70,55 +67,18 @@ export function CenterAdminManager({ centerId }) {
     loadAdmins();
   }, [loadAdmins]);
 
-  useEffect(() => {
-    if (!addModalOpen) return;
+  const [pickedAdmins, setPickedAdmins] = useState([]);
+  const [bulkSaving, setBulkSaving] = useState(false);
 
-    let cancelled = false;
-
-    const timer = setTimeout(async () => {
-      setSearching(true);
-
-      try {
-        const response = await centerService.searchCenterAdmins(
-          centerId,
-          search
-        );
-
-        if (!cancelled) {
-          setResults(response.data || []);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setResults([]);
-          toast.error(
-            error?.response?.data?.message || "Could not search Center Admins."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setSearching(false);
-        }
-      }
-    }, 250);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [addModalOpen, centerId, search]);
-
-  const assignExisting = async (userId) => {
-    setAddingAdminId(userId);
-
+  const assignPicked = async () => {
+    if (!pickedAdmins.length || bulkSaving) return;
+    setBulkSaving(true);
     try {
-      await centerService.assignCenterAdmin(centerId, userId);
+      await centerService.assignCenterAdmins(centerId, pickedAdmins.map((admin) => admin.id));
       window.location.reload();
     } catch (error) {
-      toast.error(
-        error?.response?.data?.message || "Could not add this Centeradmin."
-      );
-    } finally {
-      setAddingAdminId(null);
+      toast.error(error?.response?.data?.message || "Could not assign admins.");
+      setBulkSaving(false);
     }
   };
 
@@ -141,7 +101,7 @@ export function CenterAdminManager({ centerId }) {
         ? Object.values(validationErrors).flat().join(" ")
         : error?.response?.data?.message;
 
-      toast.error(message || "Could not create the Centeradmin.");
+      toast.error(message || "Could not create the Admin.");
       setSaving(false);
     }
   };
@@ -174,7 +134,7 @@ export function CenterAdminManager({ centerId }) {
         }
       );
 
-      toast.success(response.message || "Centeradmin details updated.");
+      toast.success(response.message || "Admin details updated.");
       setEditAdmin(null);
       await loadAdmins();
     } catch (error) {
@@ -183,7 +143,7 @@ export function CenterAdminManager({ centerId }) {
         ? Object.values(validationErrors).flat().join(" ")
         : error?.response?.data?.message;
 
-      toast.error(message || "Could not update Centeradmin details.");
+      toast.error(message || "Could not update Admin details.");
     } finally {
       setUpdating(false);
     }
@@ -199,13 +159,13 @@ export function CenterAdminManager({ centerId }) {
       );
 
       toast.success(
-        response.message || "Centeradmin removed from this center."
+        response.message || "Admin removed from this center."
       );
       await loadAdmins();
     } catch (error) {
       toast.error(
         error?.response?.data?.message ||
-          "Could not remove this Centeradmin."
+          "Could not remove this Admin."
       );
     } finally {
       setRemovingId(null);
@@ -218,7 +178,7 @@ export function CenterAdminManager({ centerId }) {
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
-              Center Admins
+              Admins
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
               Click an admin to edit their shared account details.
@@ -231,7 +191,7 @@ export function CenterAdminManager({ centerId }) {
             className="gap-2 rounded-xl"
           >
             <Plus className="h-4 w-4" />
-            Add another Center Admin
+            Add another Admin
           </Button>
         </div>
 
@@ -241,7 +201,7 @@ export function CenterAdminManager({ centerId }) {
           </div>
         ) : admins.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No Center Admins are assigned to this center.
+            No Admins are assigned to this center.
           </p>
         ) : (
           <div className="space-y-2">
@@ -257,7 +217,7 @@ export function CenterAdminManager({ centerId }) {
                     type="button"
                     onClick={() => openEditAdmin(admin)}
                     className="min-w-0 flex-1 text-left"
-                    title="Edit this Centeradmin's shared account details"
+                    title="Edit this admin's shared account details"
                   >
                     <p className="truncate text-sm font-semibold">
                       {admin.name || "Unnamed user"}
@@ -300,86 +260,24 @@ export function CenterAdminManager({ centerId }) {
       <Dialog open={addModalOpen} onOpenChange={setAddModalOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[620px]">
           <DialogHeader>
-            <DialogTitle>Add a Centeradmin</DialogTitle>
+            <DialogTitle>Add an Admin</DialogTitle>
             <DialogDescription>
-              Assign an existing Centeradmin from your linked centers or create
+              Assign existing admins from your linked centers or create
               a new account for this center.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-5">
             <section className="space-y-3 rounded-xl border p-4">
-              <h3 className="text-sm font-semibold">
-                Add an existing Centeradmin
-              </h3>
-
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search by name or email"
-                  className="pl-9"
-                />
-              </div>
-
-              <div className="max-h-48 space-y-2 overflow-y-auto">
-                {searching ? (
-                  <div className="flex justify-center py-4">
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  </div>
-                ) : results.length === 0 ? (
-                  <p className="py-3 text-sm text-muted-foreground">
-                    No other Center Admins found in your linked centers.
-                  </p>
-                ) : (
-                  results.map((admin) => (
-                    <div
-                      key={admin.id}
-                      className="flex items-center justify-between gap-3 rounded-lg border p-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">
-                          {admin.name}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="truncate text-xs text-muted-foreground">
-                            {admin.email}
-                          </p>
-
-                          {(admin.center_names || []).map((centerName) => (
-                            <span
-                              key={`${admin.id}-${centerName}`}
-                              className="inline-flex rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary"
-                            >
-                              {centerName}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <Button
-                        onClick={() => assignExisting(admin.id)}
-                        disabled={addingAdminId === admin.id}
-                      >
-                        {addingAdminId === admin.id ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Adding...
-                          </>
-                        ) : (
-                          "Add"
-                        )}
-                      </Button>
-                    </div>
-                  ))
-                )}
-              </div>
+              <AdminPicker centerId={centerId} selected={pickedAdmins} onChange={setPickedAdmins} disabled={bulkSaving} />
+              <Button type="button" disabled={bulkSaving || !pickedAdmins.length} onClick={assignPicked}>
+                {bulkSaving ? "Assigning…" : `Assign selected (${pickedAdmins.length})`}
+              </Button>
             </section>
 
             <div className="flex items-center gap-3 text-xs font-semibold uppercase text-muted-foreground">
               <span className="h-px flex-1 bg-border" />
-              Or create a new Centeradmin
+              Or create a new admin
               <span className="h-px flex-1 bg-border" />
             </div>
 
@@ -454,7 +352,7 @@ export function CenterAdminManager({ centerId }) {
       >
         <DialogContent className="sm:max-w-[480px]">
           <DialogHeader>
-            <DialogTitle>Edit Centeradmin details</DialogTitle>
+            <DialogTitle>Edit Admin details</DialogTitle>
             <DialogDescription>
               These shared login details apply at every center this admin is
               assigned to. Leave password blank to keep it unchanged.

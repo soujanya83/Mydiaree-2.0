@@ -204,6 +204,7 @@ export default function DailyDiaryPage() {
               res.number_of_serves = String(serve);
             }
 
+            if (a.created_by_name) res.createdByName = a.created_by_name;
             if (a.signature) res.signature = a.signature;
             if (a.status) res.status = a.status;
 

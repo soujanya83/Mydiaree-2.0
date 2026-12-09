@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 import { parentService } from "@/services/admin/parentService";
 import { sendReEnrollmentEmail } from "@/services/admin/formOptionsService";
 import { useCentreStore } from "@/stores/centreStore";
-import { CentreSelect } from "@/components/common/CentreSelect";
 
 function ParentAvatar({ name }) {
   const letter = (name || "?").trim().charAt(0).toUpperCase();
@@ -21,7 +20,7 @@ function ParentAvatar({ name }) {
   );
 }
 
-export default function SendReEnrollmentEmailModal({ open, onOpenChange }) {
+export default function SendReEnrollmentEmailModal({ open, onOpenChange, centerId }) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(() => new Set());
   const [parents, setParents] = useState([]);
@@ -29,7 +28,7 @@ export default function SendReEnrollmentEmailModal({ open, onOpenChange }) {
   const [isSending, setIsSending] = useState(false);
 
   const centres = useCentreStore((s) => s.centres);
-  const activeCentreId = useCentreStore((s) => s.activeCentreId);
+  const activeCentreId = centerId;
   const setActiveCentre = useCentreStore((s) => s.setActiveCentre);
 
   useEffect(() => {
@@ -143,15 +142,6 @@ export default function SendReEnrollmentEmailModal({ open, onOpenChange }) {
 
         {/* Scrollable Middle Section */}
         <div className="flex-1 overflow-y-auto bg-muted/10 custom-scrollbar">
-          {/* Center Select */}
-          <div className="px-8 pb-2 pt-6">
-           <CentreSelect
-             icon={null}
-             triggerClassName="w-full sm:w-[250px] bg-card"
-             placeholder="Select Centre"
-           />
-        </div>
-
         {/* Body */}
         <div className="space-y-5 px-8 pb-8 pt-4">
           {/* Search */}

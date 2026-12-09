@@ -6,14 +6,14 @@ import { navConfig } from "@/constants/nav";
 import { parentNavConfig } from "@/constants/parentNav";
 import { useUiStore } from "@/stores/uiStore";
 import { usePermissions } from "@/hooks/usePermissions";
+import defaultLogo from "@/assets/logodefault.jpeg";
 import {
   ROUTE_PERMISSIONS,
   FULL_ACCESS_ADMIN_ROUTES,
   SUPERADMIN_ONLY_ROUTES,
 } from "@/constants/permissionMap";
 import { useCentreStore } from "@/stores/centreStore";
-import logoLong from "@/assets/mydiaree_long_logo.png";
-import logoShort from "@/assets/mydiearee_short_logo.png";
+
 
 export function Sidebar() {
   const collapsed = useUiStore((s) => s.sidebarCollapsed);
@@ -22,7 +22,11 @@ export function Sidebar() {
   const setMobileOpen = useUiStore((s) => s.setMobileSidebarOpen);
   const expandedGroups = useUiStore((s) => s.expandedGroups);
   const toggleGroup = useUiStore((s) => s.toggleGroup);
-  const activeCenterDetails = useCentreStore((s) => s.activeCenterDetails);
+  const activeCentreId = useCentreStore((s) => s.activeCentreId);
+  const activeCentre = useCentreStore((s) =>
+    s.centres.find((center) => String(center.id) === String(activeCentreId)),
+  );
+  const centerLogo = activeCentre?.logoUrl || defaultLogo;
 
   const pathname = useLocation().pathname;
   const isActive = (to) => pathname === to || pathname.startsWith(to + "/");
@@ -122,29 +126,20 @@ export function Sidebar() {
           )}
         >
           <Link to="/dashboard" className="flex items-center justify-center">
-            {collapsed ? (
-              activeCenterDetails?.center_logo_url ? (
-                <img
-                  src={activeCenterDetails.center_logo_url}
-                  alt={activeCenterDetails.centerName || "Center"}
-                  className="h-8 w-8 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Building2 className="h-4 w-4" />
-                </div>
-              )
-            ) : activeCenterDetails?.center_logo_url ? (
-              <img
-                src={activeCenterDetails.center_logo_url}
-                alt={activeCenterDetails.centerName || "Center"}
-                className="h-10 w-auto max-w-[140px] object-contain"
-              />
-            ) : (
-              <div className="flex h-10 items-center justify-center">
-                <Building2 className="h-6 w-6 text-primary" />
-              </div>
-            )}
+            <img
+              src={centerLogo}
+              alt={activeCentre?.name || "Center logo"}
+              className={cn(
+                collapsed
+                  ? "h-8 w-8 rounded-full object-contain"
+                  : "h-10 w-auto max-w-[140px] object-contain",
+              )}
+              onError={(event) => {
+                if (event.currentTarget.getAttribute("src") !== defaultLogo) {
+                  event.currentTarget.src = defaultLogo;
+                }
+              }}
+            />
           </Link>
           {!collapsed && (
             <button

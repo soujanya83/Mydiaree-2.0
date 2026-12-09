@@ -1,3 +1,5 @@
+import defaultLogo from "@/assets/logodefault.jpeg";
+import { useCentreStore } from "@/stores/centreStore";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -6,17 +8,20 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Building, MapPin, Loader2, Upload, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { LogoUploadModal } from "./LogoUploadModal";
 import { usePermissions } from "@/hooks/usePermissions";
+import { IMG_BASE_API } from "../../api/imageapi";
 
 export function CenterDetailsModal({ open, onOpenChange, centerId }) {
   const [centerDetails, setCenterDetails] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [logoModalOpen, setLogoModalOpen] = useState(false);
   const { isSuperadmin, isCenteradmin } = usePermissions();
+  const fetchCentres = useCentreStore((state) => state.fetchCentres);
   const canManageCenter = isSuperadmin || isCenteradmin;
 
   useEffect(() => {
@@ -48,6 +53,7 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
   };
 
   const handleLogoUploadSuccess = (logoUrl) => {
+    fetchCentres();
     setCenterDetails((prev) => ({
       ...prev,
       center_logo_url: logoUrl,
@@ -86,7 +92,7 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
                   <h3 className="text-sm font-bold text-foreground uppercase tracking-wider opacity-80">
                     Center Logo
                   </h3>
-                  {canManageCenter && (
+                  {isSuperadmin && (
                       <Button
                         type="button"
                         variant="ghost"
@@ -100,19 +106,12 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
                     )}
                 </div>
                 <div className="flex items-center justify-center p-6 rounded-xl border border-border/40 bg-background/50">
-                  {centerDetails.center_logo_url ? (
-                    <img
-                      src={centerDetails.center_logo_url}
-                      alt={centerDetails.centerName}
-                      className="h-32 w-auto max-w-[280px] object-contain"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center text-center">
-                      <Building className="h-12 w-12 text-muted-foreground/50 mb-2" />
-                      <p className="text-sm font-medium text-muted-foreground">No logo uploaded</p>
-                      <p className="text-xs text-muted-foreground mt-1">Upload a logo to personalize your center</p>
-                    </div>
-                  )}
+                  <img src={centerDetails.center_logo_url || defaultLogo} alt={centerDetails.centerName}
+                    className="h-32 w-auto max-w-[280px] object-contain"
+                    onError={(event) => {
+                      if (event.currentTarget.getAttribute("src") !== defaultLogo) event.currentTarget.src = defaultLogo;
+                    }}
+                  />
                 </div>
               </div>
 
@@ -151,23 +150,48 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
               {canManageCenter && centerDetails.center_admins?.length > 0 && (
                 <div className="rounded-2xl border border-border/60 bg-muted/20 p-5">
                   <h3 className="text-sm font-bold text-foreground mb-4 uppercase tracking-wider opacity-80">
-                    Centeradmins
+                    Admins
                   </h3>
 
                   <div className="space-y-3">
-                    {centerDetails.center_admins.map((admin) => (
-                      <div
-                        key={admin.id}
-                        className="rounded-xl border border-border/50 bg-background/60 p-3"
-                      >
-                        <p className="text-sm font-medium text-foreground">
-                          {admin.name || "N/A"}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {admin.email || "N/A"}
-                        </p>
-                      </div>
-                    ))}
+                    {centerDetails.center_admins.map((admin) => {
+                      const adminImage = admin.imageUrl
+                        ? admin.imageUrl.startsWith("http")
+                          ? admin.imageUrl
+                          : `${IMG_BASE_API}${admin.imageUrl}`
+                        : "";
+                      const initials = (admin.name || "Admin")
+                        .split(" ")
+                        .filter(Boolean)
+                        .map((part) => part[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase();
+
+                      return (
+                        <div
+                          key={admin.id}
+                          className="rounded-xl border border-border/50 bg-background/60 p-3"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium text-foreground">
+                                {admin.name || "N/A"}
+                              </p>
+                              <p className="mt-1 truncate text-xs text-muted-foreground">
+                                {admin.email || "N/A"}
+                              </p>
+                            </div>
+                            <Avatar className="h-10 w-10 shrink-0 border border-border/60">
+                              <AvatarImage src={adminImage} alt={admin.name || "Admin"} className="object-cover" />
+                              <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                                {initials}
+                              </AvatarFallback>
+                            </Avatar>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -180,7 +204,7 @@ export function CenterDetailsModal({ open, onOpenChange, centerId }) {
         </DialogContent>
       </Dialog>
 
-      {canManageCenter && (
+      {isSuperadmin && (
         <LogoUploadModal
           open={logoModalOpen}
           onOpenChange={setLogoModalOpen}

@@ -1,3 +1,4 @@
+import { AdminPicker } from "./AdminPicker";
 import { useEffect, useState } from "react";
 import {
   Dialog,
@@ -21,6 +22,7 @@ export function AddCenterModal({ open, onOpenChange, initial, onSave }) {
   const [form, setForm] = useState(empty);
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState({});
+  const [selectedAdmins, setSelectedAdmins] = useState([]);
   const [showPassword, setShowPassword] = useState(false);
   const isEdit = !!initial?.id;
   const { isSuperadmin, isCenteradmin } = usePermissions();
@@ -28,6 +30,7 @@ export function AddCenterModal({ open, onOpenChange, initial, onSave }) {
 
   useEffect(() => {
     if (!open) return;
+    setSelectedAdmins([]);
     setForm(initial ? { ...empty, ...initial } : empty);
     setIsSaving(false);
     setErrors({});
@@ -76,6 +79,7 @@ export function AddCenterModal({ open, onOpenChange, initial, onSave }) {
     try {
       await onSave?.({
         id: initial?.id,
+        adminIds: isEdit ? [] : selectedAdmins.map((admin) => admin.id),
         name: form.name.trim(),
         addressStreet: form.addressStreet.trim(),
         addressCity: form.addressCity.trim(),
@@ -221,9 +225,10 @@ export function AddCenterModal({ open, onOpenChange, initial, onSave }) {
               </div>
             </div>
 
-            {isEdit && canManageCenterAdmins && (
-              <CenterAdminManager centerId={initial.id} />
+            {!isEdit && canManageCenterAdmins && (
+              <AdminPicker selected={selectedAdmins} onChange={setSelectedAdmins} disabled={isSaving} />
             )}
+            {errors.admin_ids && <p role="alert">{errors.admin_ids[0]}</p>}
 
             {!isEdit && (
             <div className="rounded-2xl border border-border/60 bg-muted/20 p-5">
@@ -334,6 +339,11 @@ export function AddCenterModal({ open, onOpenChange, initial, onSave }) {
             </Button>
           </DialogFooter>
         </form>
+        {isEdit && canManageCenterAdmins && (
+          <div className="px-6 pb-6">
+            <CenterAdminManager centerId={initial.id} />
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );

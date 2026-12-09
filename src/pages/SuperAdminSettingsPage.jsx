@@ -119,12 +119,6 @@ export default function SuperAdminSettingsPage() {
         title="Super-Admin Settings"
         description="Manage super admin accounts that oversee the platform"
         breadcrumbs={[{ label: "Superadmin Settings" }]}
-        actions={
-          <Button onClick={() => setModal({ open: true, initial: null })} className="gap-2">
-            <Plus className="h-4 w-4" />
-            Add Superadmin
-          </Button>
-        }
       />
 
       <div className="flex items-center gap-2">

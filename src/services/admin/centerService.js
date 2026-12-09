@@ -52,6 +52,13 @@ export const centerService = {
     return res.data;
   },
 
+  async assignCenterAdmins(centerId, adminIds) {
+    const res = await api.post("/settings/center-admins/assign-bulk", {
+      center_id: centerId, admin_ids: adminIds,
+    });
+    return res.data;
+  },
+
   async assignCenterAdmin(centerId, userId) {
     const res = await api.post("/settings/center-admins/assign", {
       center_id: centerId,

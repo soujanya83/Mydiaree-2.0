@@ -1,7 +1,7 @@
 import api from "../../api/api";
 
-export const getFormOptions = async () => {
-    const response = await api.get("/re-enrollment/form-options");
+export const getFormOptions = async (centerId) => {
+    const response = await api.get("/re-enrollment/form-options", { params: { center_id: centerId } });
     return response.data;
 };
 

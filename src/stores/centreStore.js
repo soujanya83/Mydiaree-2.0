@@ -29,6 +29,7 @@ export const useCentreStore = create((set, get) => ({
         const mappedCentres = response.data.map((c) => ({
           id: c.id,
           name: c.centerName,
+          logoUrl: c.center_logo_url,
           addressStreet: c.adressStreet, // Mapping the typo
           addressCity: c.addressCity,
           addressState: c.addressState,
