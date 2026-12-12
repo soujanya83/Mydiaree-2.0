@@ -1,5 +1,5 @@
 export const eventTypes = ["Announcement", "Events"];
-export const accessOptions = ["All", "Parents", "Staff"];
+export const accessOptions = ["All", "Parents"];
 
 export const initialEvents = [
   {
